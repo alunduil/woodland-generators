@@ -53,6 +53,8 @@ repos:
         # JSONC, which check-json rejects
         exclude: '(\.devcontainer/.*\.json$|\.vscode/.*\.json$)'
       - id: check-yaml
+        # pnpm-lock.yaml holds more than one YAML document
+        args: [--allow-multiple-documents]
 
       # Other useful checks
       - id: check-executables-have-shebangs
