@@ -281,7 +281,7 @@ jobs:
   fix-renovate-hooks:
     name: Fix hooks on the Renovate branch
     # yamllint disable-line rule:line-length
-    uses: alunduil/renovate-config/.github/workflows/fix-renovate-hooks.yml@ae6b7c49295ee16aaad16e950b52435bc65cebe0 # main
+    uses: alunduil/renovate-config/.github/workflows/fix-renovate-hooks.yml@12e67c26444a898064265b36a08bc8b86f85756d # main
     permissions:
       contents: read
       id-token: write
@@ -293,7 +293,7 @@ jobs:
   check-renovate-commits:
     name: Check Renovate branch commits
     # yamllint disable-line rule:line-length
-    uses: alunduil/renovate-config/.github/workflows/check-renovate-commits.yml@ae6b7c49295ee16aaad16e950b52435bc65cebe0 # main
+    uses: alunduil/renovate-config/.github/workflows/check-renovate-commits.yml@12e67c26444a898064265b36a08bc8b86f85756d # main
     permissions:
       contents: read
       pull-requests: read
