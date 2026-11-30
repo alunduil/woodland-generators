@@ -17,7 +17,7 @@
       "groupName": "pnpm"
     },
     {
-      "description": "Build every package runs the release packaging on each PR, so a pnpm or Node major that breaks the release fails a required check. minimumReleaseAge guards against a tampered release",
+      "description": "The required \"Build every package\" check packages the release, so a pnpm or Node major that breaks it fails before merge. The release-age wait covers a tampered release",
       "matchDepNames": ["pnpm", "node"],
       "matchManagers": ["npm", "mise"],
       "matchUpdateTypes": ["major"],
