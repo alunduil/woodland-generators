@@ -21,8 +21,8 @@ permissions:
   contents: read
 
 concurrency:
-  # A called workflow sees its caller's github.workflow, so the group names Tag
-  # literally rather than sharing, and deadlocking on, CI's group.
+  # A called workflow sees its caller's github.workflow. A literal name keeps a
+  # dry run out of CI's own group, where it would deadlock.
   group: tag-${{ github.ref }}
   cancel-in-progress: false
 
@@ -34,8 +34,8 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
 
-    # The packaging script reads this to check the tag against module.json. A
-    # dry run has no tag, so the script derives one from module.json.
+    # The packaging script checks this against module.json. A dry run has no
+    # tag, so the script derives one from module.json.
     env:
       RELEASE_TAG: ${{ !inputs.dry-run && github.ref_name || '' }}
 
@@ -51,11 +51,8 @@ jobs:
       - name: Build every package
         run: pnpm run build
 
-      # The script compares any RELEASE_TAG it sees, empty included.
       - name: Assemble the release assets
-        run: |
-          [[ -n $RELEASE_TAG ]] || unset RELEASE_TAG
-          pnpm --filter @woodland-generators/foundry-module run package
+        run: pnpm --filter @woodland-generators/foundry-module run package
 
       - name: Upload the release assets
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

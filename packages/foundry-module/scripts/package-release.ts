@@ -9,8 +9,8 @@
 // Foundry unpacks the zip into Data/modules/<id>, so every entry sits at the zip
 // root.
 //
-// RELEASE_TAG, when set, is checked against module.json. Left unset, the tag is
-// derived from it, so CI can run this on a branch.
+// RELEASE_TAG, when non-empty, is checked against module.json. Left unset or
+// empty, the tag is derived from it, so CI can run this on a branch.
 
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
@@ -48,7 +48,7 @@ const serialize = (manifest: ModuleManifest): Uint8Array =>
 const assertTagNamesPayload = (tag: string): void => {
   const expected = process.env.RELEASE_TAG;
 
-  if (expected !== undefined && expected !== tag) {
+  if (expected !== undefined && expected !== "" && expected !== tag) {
     throw new Error(`module.json packages ${tag}, but the release tag is ${expected}.`);
   }
 };

@@ -136,8 +136,8 @@ jobs:
     with:
       debug-only: true
 
-  # weekly.yml and tag.yml run only on a schedule or a tag push, so these dry
-  # runs are what stop a broken action or runner update to them from merging.
+  # weekly.yml and tag.yml run only on a schedule or a tag push, so no other
+  # pull request check executes them.
   workflow-changes:
     name: Detect workflow and action changes
     if: github.event_name == 'pull_request'
@@ -160,9 +160,8 @@ jobs:
             --jq '.[].filename | select(startswith(".github/workflows/") or startswith(".github/actions/"))')
           echo "changed=$([[ -n $files ]] && echo true || echo false)" >>"$GITHUB_OUTPUT"
 
-  # A called workflow fails to start when a job in it declares more than the
-  # caller grants, even a job the dry run skips. The jobs that run hold only
-  # `contents: read`; the write grants reach the skipped jobs alone.
+  # A called workflow fails to start when any job in it, skipped or not,
+  # declares more than the caller grants. Only skipped jobs use the writes.
   dry-run-weekly:
     name: Dry-run Weekly
     needs: workflow-changes
@@ -201,19 +200,18 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      # The change detector skips on a push, and the dry runs skip on a push or
-      # a pull request that leaves .github/workflows and .github/actions alone.
+      # On a push, the change detector and dry runs skip. On a pull request
+      # that changes no workflow or action, the dry runs skip.
       - name: Fail unless every needed job succeeded
         env:
           NEEDS: ${{ toJSON(needs) }}
         run: |
           jq --exit-status '
-            (.["workflow-changes"].outputs.changed == "false") as $unchanged
+            ($ENV.GITHUB_EVENT_NAME != "pull_request") as $push
+            | (.["workflow-changes"].outputs.changed == "false") as $unchanged
             | def may_skip:
-                if .key == "workflow-changes" then
-                  $ENV.GITHUB_EVENT_NAME != "pull_request"
-                elif .key | startswith("dry-run-") then
-                  $ENV.GITHUB_EVENT_NAME != "pull_request" or $unchanged
+                if .key == "workflow-changes" then $push
+                elif .key | startswith("dry-run-") then $push or $unchanged
                 else false end;
             all(to_entries[];
               .value.result == "success"

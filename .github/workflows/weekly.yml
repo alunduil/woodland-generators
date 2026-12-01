@@ -23,14 +23,12 @@ permissions:
   contents: read
 
 concurrency:
-  # Ref-less group so a manual dispatch and the schedule can't run
-  # concurrently and race on the shared report issue; cancel rather than
-  # queue so a fresh dispatch supersedes an in-flight run.
-  #
-  # A called workflow sees its caller's github.workflow, so the group names
-  # Weekly literally. A dry run writes no issue, so it groups by ref instead
-  # and one pull request's dry run can't cancel another's.
-  group: weekly${{ inputs.dry-run && format('-{0}', github.ref) || '' }}
+  # Scheduled and dispatched runs share one group so they can't race on the
+  # report issue; cancel rather than queue so a fresh dispatch supersedes an
+  # in-flight run. A dry run writes no issue, so it groups by ref and can't
+  # cancel another pull request's. A called workflow sees its caller's
+  # github.workflow, so the name is literal.
+  group: ${{ inputs.dry-run && format('weekly-{0}', github.ref) || 'weekly' }}
   cancel-in-progress: true
 
 jobs:
@@ -43,7 +41,7 @@ jobs:
     timeout-minutes: 10
 
     outputs:
-      broken: ${{ steps.lychee.outputs.exit_code != '0' }}
+      broken: ${{ steps.lychee.outputs.broken }}
 
     steps:
       - name: Checkout
@@ -67,13 +65,11 @@ jobs:
         # lychee refuses an --output path whose directory is missing.
         run: |
           mkdir -p lychee
-          exit_code=0
           lychee --no-progress --format markdown --output lychee/out.md \
-            "**/*.md" "packages/*/module.json" || exit_code=$?
-          echo "exit_code=${exit_code}" >> "${GITHUB_OUTPUT}"
+            "**/*.md" "packages/*/module.json" || echo "broken=true" >>"$GITHUB_OUTPUT"
 
       - name: Upload the link report
-        if: steps.lychee.outputs.exit_code != 0
+        if: steps.lychee.outputs.broken == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lychee-report
@@ -82,7 +78,7 @@ jobs:
           retention-days: 1
 
   # A job of its own keeps the issues grant away from the link check, which a
-  # dry run executes at unreviewed action versions.
+  # dry run runs at unreviewed action versions.
   report-links:
     name: Report broken external links
     runs-on: ubuntu-26.04
