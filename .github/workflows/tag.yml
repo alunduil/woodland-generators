@@ -9,12 +9,21 @@ name: Tag
 on:
   push:
     tags: ["foundry-module@*"]
+  # Lets CI test a change to this file before merge.
+  workflow_call:
+    inputs:
+      dry-run:
+        description: Package the module without publishing a release
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # A called workflow sees its caller's github.workflow. A literal name keeps a
+  # dry run out of CI's own group, where it would deadlock.
+  group: tag-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -25,9 +34,10 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
 
-    # The packaging script reads this to check the tag against module.json.
+    # The packaging script checks this against module.json. A dry run has no
+    # tag, so the script derives one from module.json.
     env:
-      RELEASE_TAG: ${{ github.ref_name }}
+      RELEASE_TAG: ${{ !inputs.dry-run && github.ref_name || '' }}
 
     steps:
       - name: Checkout the release tag
@@ -63,6 +73,7 @@ jobs:
     name: Attach the module to its GitHub Release
     runs-on: ubuntu-26.04
     needs: package-module
+    if: ${{ !inputs.dry-run }}
     timeout-minutes: 10
     environment: release
     permissions:

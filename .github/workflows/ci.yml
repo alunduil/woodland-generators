@@ -136,21 +136,86 @@ jobs:
     with:
       debug-only: true
 
+  # weekly.yml and tag.yml run only on a schedule or a tag push, so no other
+  # pull request check executes them.
+  workflow-changes:
+    name: Detect workflow and action changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      changed: ${{ steps.files.outputs.changed }}
+
+    steps:
+      - name: Check for workflow or action changes
+        id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh api --paginate "repos/$REPO/pulls/$NUMBER/files" \
+            --jq '.[].filename | select(startswith(".github/workflows/") or startswith(".github/actions/"))')
+          echo "changed=$([[ -n $files ]] && echo true || echo false)" >>"$GITHUB_OUTPUT"
+
+  # GitHub refuses to start a called workflow whose jobs declare more than the
+  # caller grants, including jobs a dry run skips. Only those jobs use the
+  # writes.
+  dry-run-weekly:
+    name: Dry-run Weekly
+    needs: workflow-changes
+    if: needs.workflow-changes.outputs.changed == 'true'
+    uses: ./.github/workflows/weekly.yml
+    permissions:
+      contents: read
+      issues: write
+    with:
+      dry-run: true
+
+  dry-run-tag:
+    name: Dry-run Tag
+    needs: workflow-changes
+    if: needs.workflow-changes.outputs.changed == 'true'
+    uses: ./.github/workflows/tag.yml
+    permissions:
+      contents: write
+    with:
+      dry-run: true
+
   # Per-cell contexts from `test` change with the matrix, so rulesets require
   # this job instead, under the `name:` every managed repo shares. A skipped
   # required check counts as passing, hence `always()`: under `!cancelled()` a
   # cancelled run would merge through a green gate.
   ci-results:
     runs-on: ubuntu-26.04
-    needs: [test, stale-pull-requests]
+    needs:
+      - test
+      - stale-pull-requests
+      - workflow-changes
+      - dry-run-weekly
+      - dry-run-tag
     if: ${{ always() }}
     name: Check CI results
     timeout-minutes: 5
 
     steps:
       - name: Fail unless every needed job succeeded
-        if: ${{ needs.test.result != 'success' || needs.stale-pull-requests.result != 'success' }}
-        run: exit 1
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq --exit-status '
+            ($ENV.GITHUB_EVENT_NAME != "pull_request") as $push
+            | (.["workflow-changes"].outputs.changed == "false") as $unchanged
+            | def may_skip:
+                if .key == "workflow-changes" then $push
+                elif .key | startswith("dry-run-") then $push or $unchanged
+                else false end;
+            all(to_entries[];
+              .value.result == "success"
+              or (.value.result == "skipped" and may_skip))
+          ' <<<"$NEEDS"
 
   build:
     runs-on: ubuntu-26.04
