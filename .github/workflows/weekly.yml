@@ -25,9 +25,9 @@ permissions:
 concurrency:
   # Scheduled and dispatched runs share one group so they can't race on the
   # report issue; cancel rather than queue so a fresh dispatch supersedes an
-  # in-flight run. A dry run writes no issue, so it groups by ref and can't
-  # cancel another pull request's. A called workflow sees its caller's
-  # github.workflow, so the name is literal.
+  # in-flight run. A dry run writes no issue, so it groups by ref, and one pull
+  # request's dry run can't cancel another's. A called workflow sees its
+  # caller's github.workflow, so the group is named literally.
   group: ${{ inputs.dry-run && format('weekly-{0}', github.ref) || 'weekly' }}
   cancel-in-progress: true
 

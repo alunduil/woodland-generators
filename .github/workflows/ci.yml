@@ -149,7 +149,7 @@ jobs:
       changed: ${{ steps.files.outputs.changed }}
 
     steps:
-      - name: List changed files under .github
+      - name: Check for workflow or action changes
         id: files
         env:
           GH_TOKEN: ${{ github.token }}
@@ -160,8 +160,9 @@ jobs:
             --jq '.[].filename | select(startswith(".github/workflows/") or startswith(".github/actions/"))')
           echo "changed=$([[ -n $files ]] && echo true || echo false)" >>"$GITHUB_OUTPUT"
 
-  # A called workflow fails to start when any job in it, skipped or not,
-  # declares more than the caller grants. Only skipped jobs use the writes.
+  # GitHub refuses to start a called workflow whose jobs declare more than the
+  # caller grants, including jobs a dry run skips. Only those jobs use the
+  # writes.
   dry-run-weekly:
     name: Dry-run Weekly
     needs: workflow-changes
@@ -200,8 +201,6 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      # On a push, the change detector and dry runs skip. On a pull request
-      # that changes no workflow or action, the dry runs skip.
       - name: Fail unless every needed job succeeded
         env:
           NEEDS: ${{ toJSON(needs) }}
