@@ -3,6 +3,7 @@
   "extends": [
     "github>alunduil/renovate-config:application",
     "github>alunduil/renovate-config:automerge-minor",
+    "github>alunduil/renovate-config:automerge-workflow-majors",
     ":automergeDigest",
     "group:stylelint"
   ],
@@ -36,6 +37,12 @@
     {
       "description": "No required check builds the dev container, so a broken image or feature can merge with every check green",
       "matchManagers": ["devcontainer"],
+      "automerge": false
+    },
+    {
+      "description": "Only release.yml runs this action, and only after merge, so a broken major can merge with every check green",
+      "matchDepNames": ["googleapis/release-please-action"],
+      "matchUpdateTypes": ["major"],
       "automerge": false
     },
     {
