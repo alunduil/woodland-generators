@@ -40,7 +40,7 @@
       "automerge": false
     },
     {
-      "description": "Only release.yml runs this action, on a push to main, so a broken major can merge with every check green",
+      "description": "Only release.yml runs this action, and only after merge, so a broken major can merge with every check green",
       "matchDepNames": ["googleapis/release-please-action"],
       "matchUpdateTypes": ["major"],
       "automerge": false
