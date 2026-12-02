@@ -4,7 +4,6 @@
     "github>alunduil/renovate-config:application",
     "github>alunduil/renovate-config:automerge-minor",
     "github>alunduil/renovate-config:automerge-workflow-majors",
-    ":automergeDigest",
     "group:stylelint"
   ],
   "addLabels": ["automated"],
