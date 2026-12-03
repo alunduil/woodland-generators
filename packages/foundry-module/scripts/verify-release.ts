@@ -15,9 +15,9 @@
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { type Unzipped, unzipSync } from "fflate";
+import { unzipSync } from "fflate";
 
-import { assertArchiveInstallable } from "./archive";
+import { assertArchiveInstallable, type ReleaseAssets } from "./archive";
 import { MANIFEST, type ModuleManifest, readJson, versionIn } from "./release";
 
 /** A manifest as published: the repository's copy plus the two URLs written into it. */
@@ -27,12 +27,8 @@ interface ServedManifest extends ModuleManifest {
 }
 
 /** One release, as the network served it, before anything is checked. */
-interface PublishedRelease {
-  manifestUrl: string;
-  servedText: string;
+interface PublishedRelease extends ReleaseAssets {
   served: ServedManifest;
-  archiveUrl: string;
-  archive: Unzipped;
 }
 
 const fetchOk = async (url: string, subject: string): Promise<Response> => {
@@ -69,10 +65,10 @@ const fetchRelease = async (manifestUrl: string): Promise<PublishedRelease> => {
   const download = await fetchOk(archiveUrl, "The module archive");
 
   return {
-    manifestUrl,
-    servedText,
+    manifestText: servedText,
+    manifestAt: manifestUrl,
     served,
-    archiveUrl,
+    archiveAt: archiveUrl,
     archive: unzipSync(new Uint8Array(await download.arrayBuffer())),
   };
 };
@@ -84,23 +80,16 @@ const assertServesVersion = ({ served }: PublishedRelease, expected: string): vo
 };
 
 /** Installed worlds poll this field forever; one naming anything else strands them. */
-const assertPollsItself = ({ served, manifestUrl }: PublishedRelease): void => {
-  if (served.manifest !== manifestUrl) {
-    throw new Error(
-      `The served manifest points updates at ${served.manifest}, not ${manifestUrl}.`,
-    );
+const assertPollsItself = ({ served, manifestAt }: PublishedRelease): void => {
+  if (served.manifest !== manifestAt) {
+    throw new Error(`The served manifest points updates at ${served.manifest}, not ${manifestAt}.`);
   }
 };
 
 const assertInstallable = (release: PublishedRelease, expected: string): void => {
   assertServesVersion(release, expected);
   assertPollsItself(release);
-  assertArchiveInstallable({
-    manifestText: release.servedText,
-    manifestAt: release.manifestUrl,
-    archive: release.archive,
-    archiveAt: release.archiveUrl,
-  });
+  assertArchiveInstallable(release);
 };
 
 const main = async (): Promise<void> => {

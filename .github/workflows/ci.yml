@@ -255,8 +255,8 @@ jobs:
       - name: Assemble the module release assets
         run: pnpm --filter @woodland-generators/foundry-module run package
 
-      # The same archive checks verify-release.ts applies once the assets are
-      # published, so a build that leaves dist/ incomplete fails here instead.
+      # A build that leaves dist/ incomplete still assembles. This fails it
+      # before release.
       - name: Check the assembled module release assets
         run: pnpm --filter @woodland-generators/foundry-module run verify:package
 

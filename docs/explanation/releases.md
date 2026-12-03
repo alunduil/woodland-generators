@@ -82,10 +82,6 @@ version.
 
 ## Checked where Foundry reads it
 
-Every pull request also assembles the assets and checks them the way the
-`verify-release` job does, so a build that leaves `dist/` incomplete fails
-before merge.
-
 The checks so far run against a working tree. The `verify-release` job runs
 against the published release instead, reading it the way a world does and
 failing when the manifest and the zip disagree or when a file the manifest
@@ -95,6 +91,9 @@ The release is already published by then, so a red run is a signal to
 [withdraw](../how-to/withdraw-a-broken-release.md) rather than a gate. Loading
 the module in a world stays manual, because Foundry needs a license:
 [Verify a published release installs](../how-to/verify-a-published-release-installs.md).
+
+Every pull request applies the same two checks to the assets it assembles, so a
+build that leaves `dist/` incomplete fails before merge.
 
 ## What the manifest URL promises
 

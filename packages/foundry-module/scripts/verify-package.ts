@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 // Reads back the assets package-release.ts assembled, so a build that leaves
-// dist/ empty or partial fails before release rather than after.
+// dist/ empty or partial fails before release.
 
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";

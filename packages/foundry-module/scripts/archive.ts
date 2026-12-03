@@ -3,8 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 // What a module.json and the module.zip it names have to satisfy for Foundry
-// to install them. verify-package.ts applies these to the assets a build
-// assembles, verify-release.ts to the assets a release serves.
+// to install them.
 
 import type { Unzipped } from "fflate";
 
