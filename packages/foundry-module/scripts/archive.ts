@@ -16,7 +16,7 @@ interface DeclaringManifest {
   languages?: { path: string }[];
 }
 
-/** A manifest and an archive, each with the location error messages name it by. */
+/** A manifest and an archive, each with the path or URL that errors cite for it. */
 export interface ReleaseAssets {
   manifestText: string;
   manifestAt: string;

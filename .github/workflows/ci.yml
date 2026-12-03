@@ -255,7 +255,7 @@ jobs:
       - name: Assemble the module release assets
         run: pnpm --filter @woodland-generators/foundry-module run package
 
-      # A build that leaves dist/ incomplete still assembles. This fails it
+      # Packaging succeeds with an incomplete dist/; this step catches it
       # before release.
       - name: Check the assembled module release assets
         run: pnpm --filter @woodland-generators/foundry-module run verify:package

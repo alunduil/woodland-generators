@@ -59,16 +59,16 @@ const archiveUrlIn = (served: ServedManifest, manifestUrl: string): string => {
 };
 
 const fetchRelease = async (manifestUrl: string): Promise<PublishedRelease> => {
-  const servedText = await (await fetchOk(manifestUrl, "The manifest")).text();
-  const served = JSON.parse(servedText) as ServedManifest;
-  const archiveUrl = archiveUrlIn(served, manifestUrl);
-  const download = await fetchOk(archiveUrl, "The module archive");
+  const manifestText = await (await fetchOk(manifestUrl, "The manifest")).text();
+  const served = JSON.parse(manifestText) as ServedManifest;
+  const archiveAt = archiveUrlIn(served, manifestUrl);
+  const download = await fetchOk(archiveAt, "The module archive");
 
   return {
-    manifestText: servedText,
+    manifestText,
     manifestAt: manifestUrl,
     served,
-    archiveAt: archiveUrl,
+    archiveAt,
     archive: unzipSync(new Uint8Array(await download.arrayBuffer())),
   };
 };
