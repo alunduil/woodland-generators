@@ -82,6 +82,10 @@ version.
 
 ## Checked where Foundry reads it
 
+Every pull request also assembles the assets and checks them the way the
+`verify-release` job does, so a build that leaves `dist/` incomplete fails
+before merge.
+
 The checks so far run against a working tree. The `verify-release` job runs
 against the published release instead, reading it the way a world does and
 failing when the manifest and the zip disagree or when a file the manifest

@@ -18,11 +18,9 @@ import { fileURLToPath } from "node:url";
 
 import { zipSync } from "fflate";
 
-import { MANIFEST, type ModuleManifest, readJson, tagFor } from "./release";
+import { ARCHIVE, MANIFEST, type ModuleManifest, OUT_DIR, readJson, tagFor } from "./release";
 
-const ARCHIVE = "module.zip";
 const PACKAGE = "package.json";
-const OUT_DIR = "release";
 
 /** Zip entries, keyed by the path each one lands at inside the archive. */
 type Payload = Record<string, Uint8Array>;
