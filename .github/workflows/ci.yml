@@ -255,6 +255,11 @@ jobs:
       - name: Assemble the module release assets
         run: pnpm --filter @woodland-generators/foundry-module run package
 
+      # Packaging succeeds with an incomplete dist/; this step catches it
+      # before release.
+      - name: Check the assembled module release assets
+        run: pnpm --filter @woodland-generators/foundry-module run verify:package
+
       - name: Upload build artifacts
         if: github.event_name == 'push'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

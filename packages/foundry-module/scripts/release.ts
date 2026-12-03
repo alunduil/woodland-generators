@@ -2,12 +2,15 @@
 //
 // SPDX-License-Identifier: MIT
 
-// Vocabulary shared by package-release.ts, which writes a release, and
-// verify-release.ts, which reads the same release back off the network.
+// Vocabulary shared by the scripts that write a release and read it back.
 
 import { readFile } from "node:fs/promises";
 
 export const MANIFEST = "module.json";
+export const ARCHIVE = "module.zip";
+
+/** Where the assets are written, relative to the package. */
+export const OUT_DIR = "release";
 
 // release-please composes the tag from `component` and `tag-separator` in
 // release-please-config.json; this literal has to track both.

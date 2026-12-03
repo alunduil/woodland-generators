@@ -15,26 +15,20 @@
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { type Unzipped, unzipSync } from "fflate";
+import { unzipSync } from "fflate";
 
+import { assertArchiveInstallable, type ReleaseAssets } from "./archive";
 import { MANIFEST, type ModuleManifest, readJson, versionIn } from "./release";
 
 /** A manifest as published: the repository's copy plus the two URLs written into it. */
 interface ServedManifest extends ModuleManifest {
   manifest?: string;
   download?: string;
-  esmodules?: string[];
-  styles?: string[];
-  languages?: { path: string }[];
 }
 
 /** One release, as the network served it, before anything is checked. */
-interface PublishedRelease {
-  manifestUrl: string;
-  servedText: string;
+interface PublishedRelease extends ReleaseAssets {
   served: ServedManifest;
-  archiveUrl: string;
-  archive: Unzipped;
 }
 
 const fetchOk = async (url: string, subject: string): Promise<Response> => {
@@ -65,16 +59,16 @@ const archiveUrlIn = (served: ServedManifest, manifestUrl: string): string => {
 };
 
 const fetchRelease = async (manifestUrl: string): Promise<PublishedRelease> => {
-  const servedText = await (await fetchOk(manifestUrl, "The manifest")).text();
-  const served = JSON.parse(servedText) as ServedManifest;
-  const archiveUrl = archiveUrlIn(served, manifestUrl);
-  const download = await fetchOk(archiveUrl, "The module archive");
+  const manifestText = await (await fetchOk(manifestUrl, "The manifest")).text();
+  const served = JSON.parse(manifestText) as ServedManifest;
+  const archiveAt = archiveUrlIn(served, manifestUrl);
+  const download = await fetchOk(archiveAt, "The module archive");
 
   return {
-    manifestUrl,
-    servedText,
+    manifestText,
+    manifestAt: manifestUrl,
     served,
-    archiveUrl,
+    archiveAt,
     archive: unzipSync(new Uint8Array(await download.arrayBuffer())),
   };
 };
@@ -86,51 +80,16 @@ const assertServesVersion = ({ served }: PublishedRelease, expected: string): vo
 };
 
 /** Installed worlds poll this field forever; one naming anything else strands them. */
-const assertPollsItself = ({ served, manifestUrl }: PublishedRelease): void => {
-  if (served.manifest !== manifestUrl) {
-    throw new Error(
-      `The served manifest points updates at ${served.manifest}, not ${manifestUrl}.`,
-    );
-  }
-};
-
-/**
- * The two assets upload separately, so a stale one can land beside a fresh one.
- * Foundry reads the served copy to decide and the packaged copy to run.
- */
-const assertCopiesAgree = (release: PublishedRelease): void => {
-  const { archive, archiveUrl, servedText, manifestUrl } = release;
-  const packaged = archive[MANIFEST];
-
-  if (packaged === undefined) {
-    throw new Error(`${archiveUrl} unpacks without a ${MANIFEST} at its root.`);
-  }
-
-  if (Buffer.from(packaged).toString("utf8") !== servedText) {
-    throw new Error(`The ${MANIFEST} in ${archiveUrl} differs from the one at ${manifestUrl}.`);
-  }
-};
-
-/** Every path the manifest promises Foundry will find after unpacking. */
-const declaredPaths = (served: ServedManifest): string[] => [
-  ...(served.esmodules ?? []),
-  ...(served.styles ?? []),
-  ...(served.languages ?? []).map((language) => language.path),
-];
-
-const assertDeclaredFilesPresent = ({ served, archive, archiveUrl }: PublishedRelease): void => {
-  const missing = declaredPaths(served).filter((path) => !(path in archive));
-
-  if (missing.length > 0) {
-    throw new Error(`${MANIFEST} declares ${missing.join(", ")}, absent from ${archiveUrl}.`);
+const assertPollsItself = ({ served, manifestAt }: PublishedRelease): void => {
+  if (served.manifest !== manifestAt) {
+    throw new Error(`The served manifest points updates at ${served.manifest}, not ${manifestAt}.`);
   }
 };
 
 const assertInstallable = (release: PublishedRelease, expected: string): void => {
   assertServesVersion(release, expected);
   assertPollsItself(release);
-  assertCopiesAgree(release);
-  assertDeclaredFilesPresent(release);
+  assertArchiveInstallable(release);
 };
 
 const main = async (): Promise<void> => {

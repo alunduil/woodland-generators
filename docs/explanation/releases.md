@@ -92,6 +92,9 @@ The release is already published by then, so a red run is a signal to
 the module in a world stays manual, because Foundry needs a license:
 [Verify a published release installs](../how-to/verify-a-published-release-installs.md).
 
+Pull requests run the manifest and file checks on the assets they assemble, so a
+build that leaves `dist/` incomplete fails before merge.
+
 ## What the manifest URL promises
 
 The `module.json` inside a release isn't the one in the repository. The
