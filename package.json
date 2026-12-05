@@ -9,7 +9,7 @@
     "node": ">=22.13.0",
     "pnpm": ">=11.8.0 <13.0.0"
   },
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.26.0",
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "26.6.11",
