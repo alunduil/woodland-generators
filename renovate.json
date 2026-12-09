@@ -34,6 +34,22 @@
       ]
     },
     {
+      "description": "esbuild bundles runtime dependencies into the module zip, and no required check runs them in Foundry",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["dependencies"],
+      "automerge": false
+    },
+    {
+      "description": "esbuild writes the module's bundled code and fflate writes the zip that ships it. No required check runs the result in Foundry",
+      "matchDepNames": ["esbuild", "fflate"],
+      "automerge": false
+    },
+    {
+      "description": "CI passes CODECOV_TOKEN to this plugin in pull request builds, so an update can read the token before review",
+      "matchDepNames": ["@codecov/bundle-analyzer"],
+      "automerge": false
+    },
+    {
       "description": "No required check builds the dev container, so a broken image or feature can merge with every check green",
       "matchManagers": ["devcontainer"],
       "automerge": false
