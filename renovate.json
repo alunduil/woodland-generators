@@ -40,7 +40,7 @@
       "automerge": false
     },
     {
-      "description": "esbuild writes the module's bundled code. No required check runs the result in Foundry",
+      "description": "esbuild writes the module's bundled code, and no required check runs it in Foundry",
       "matchDepNames": ["esbuild"],
       "automerge": false
     },

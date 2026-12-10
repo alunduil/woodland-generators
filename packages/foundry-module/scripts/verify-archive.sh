@@ -6,8 +6,8 @@
 
 # Compares every file in the module zip with its source.
 #
-# fflate writes the zip and verify-package.ts reads it back with fflate, so a
-# bug on both sides passes there. unzip is an independent reader.
+# Extracts with unzip because fflate writes the zip, and verify-package.ts
+# misses any bug that fflate's reader and writer share.
 
 set -euo pipefail
 
@@ -20,7 +20,7 @@ mkdir "$expected"
 
 jq --raw-output '.files[]' package.json |
   xargs cp --recursive --parents --target-directory="$expected"
-# Packaging rewrites module.json, so the released copy is the source.
+# Packaging rewrites module.json, so compare the released copy.
 cp release/module.json "$expected"
 
 unzip -q release/module.zip -d "$unpacked"
