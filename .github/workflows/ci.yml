@@ -237,13 +237,11 @@ jobs:
       - name: Build TypeScript
         run: pnpm run build
 
-      # Tokenless, because a pull request can run an unreviewed version of the
-      # analyzer. `bundle-analysis` uploads from main.
-      - name: Upload bundle analysis to Codecov
-        if: github.event_name == 'pull_request'
-        run: >-
-          pnpm --filter @woodland-generators/foundry-module run analyze:bundle
-          --no-dry-run
+      # A dry run, because a pull request can run an unreviewed version of the
+      # analyzer, and Codecov rejects this repository's uploads without a
+      # token. `bundle-analysis` uploads from main.
+      - name: Analyze the bundle
+        run: pnpm --filter @woodland-generators/foundry-module run analyze:bundle
 
       # tag.yml runs this same script during a release. Running it here too
       # means a payload that won't assemble fails the pull request rather than
