@@ -260,6 +260,18 @@ jobs:
       - name: Check the assembled module release assets
         run: pnpm --filter @woodland-generators/foundry-module run verify:package
 
+      # fflate writes the zip and verify:package reads it back with fflate, so
+      # a bug on both sides passes there. unzip is an independent reader.
+      - name: Check that the module zip unpacks intact
+        working-directory: packages/foundry-module
+        run: |
+          expected=$(mktemp -d)
+          unpacked=$(mktemp -d)
+          jq --raw-output '.files[]' package.json | xargs cp --recursive --parents --target-directory="$expected"
+          cp release/module.json "$expected"
+          unzip -q release/module.zip -d "$unpacked"
+          diff --recursive "$expected" "$unpacked"
+
       - name: Upload build artifacts
         if: github.event_name == 'push'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
