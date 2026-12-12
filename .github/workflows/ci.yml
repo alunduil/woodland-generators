@@ -237,17 +237,11 @@ jobs:
       - name: Build TypeScript
         run: pnpm run build
 
-      # `analyze:bundle` dry-runs by default so contributors can weigh a
-      # bundle without a Codecov account. Identity is the bundle name it
-      # sets: bundle analysis has no equivalent of the `flags:` the coverage
-      # uploads carry.
-      - name: Upload bundle analysis to Codecov
-        run: >-
-          pnpm --filter @woodland-generators/foundry-module run analyze:bundle
-          --no-dry-run
-          --upload-token "$CODECOV_TOKEN"
-        env:
-          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      # A dry run, because a pull request can run an unreviewed version of the
+      # analyzer, and Codecov rejects this repository's uploads without a
+      # token. `bundle-analysis` uploads from main.
+      - name: Analyze the bundle
+        run: pnpm --filter @woodland-generators/foundry-module run analyze:bundle
 
       # tag.yml runs this same script during a release. Running it here too
       # means a payload that won't assemble fails the pull request rather than
@@ -272,6 +266,41 @@ jobs:
             dist/
             packages/*/dist/
           retention-days: 7
+
+  # Separate from `build`, which runs the analyzer on pull requests, so that job
+  # never references the token.
+  bundle-analysis:
+    runs-on: ubuntu-26.04
+    needs: build
+    if: github.event_name == 'push'
+    name: Upload bundle analysis to Codecov
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js + pnpm
+        uses: ./.github/actions/setup-node-pnpm
+        with:
+          cache: true
+
+      - name: Build TypeScript
+        run: pnpm run build
+
+      # `analyze:bundle` dry-runs by default so contributors can weigh a
+      # bundle without a Codecov account. Identity is the bundle name it
+      # sets: bundle analysis has no equivalent of the `flags:` the coverage
+      # uploads carry.
+      - name: Upload bundle analysis
+        run: >-
+          pnpm --filter @woodland-generators/foundry-module run analyze:bundle
+          --no-dry-run
+          --upload-token "$CODECOV_TOKEN"
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   # Production only: dev-only advisories arrive through upstream chains we
   # can't fix, so they stay as Dependabot alerts instead of blocking the line.
