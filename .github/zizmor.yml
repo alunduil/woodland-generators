@@ -7,3 +7,7 @@ rules:
   # actions keep `./` references.
   self-repository:
     disable: true
+  # The called workflow never runs code from the pull request.
+  dangerous-triggers:
+    ignore:
+      - dependency-dashboard.yml
