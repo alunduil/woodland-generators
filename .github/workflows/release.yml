@@ -29,6 +29,6 @@ jobs:
       # The Tag workflow publishes the module from the tag this pushes. Tags
       # pushed with the default GITHUB_TOKEN don't trigger workflows. A draft
       # release gets no tag without `force-tag-creation`.
-      - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+      - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
         with:
           token: ${{ secrets.PAT_TOKEN }}
