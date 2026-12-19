@@ -188,7 +188,7 @@ catalogs:
       version: 6.0.2
 
 overrides:
-  tinymce: 8.11.1
+  tinymce: 8.12.0
 
 importers:
 
@@ -3515,8 +3515,8 @@ packages:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
     engines: {node: '>=12.0.0'}
 
-  tinymce@8.11.1:
-    resolution: {integrity: sha512-R4OgKA0GPBNK9ct6jNamgjeexs8BV/MTdwJnO/+0KT9zNBQ2+HS+KjM6NWihge4TMuLd3YEBq+nlVOK5EK6gCA==}
+  tinymce@8.12.0:
+    resolution: {integrity: sha512-BKCi9fov+5Vy1pqxI90VMrLfLBugfb+ESm6RNuT3grfytp6A80ztrNpej29Ul1rjkCNbFMwbkgpiNJ1B2hnwDg==}
 
   to-regex-range@5.0.1:
     resolution: {integrity: sha512-65P7iz6X5yEr1cwcgvQxbbIw7Uk3gOy5dIdtZ4rDveLqhrdJP+Li/Hx6tyK0NEb+2GCyneCMJiGqrADCSNk8sQ==}
@@ -4519,7 +4519,7 @@ snapshots:
       socket.io: 4.8.4(supports-color@8.1.1)
       socket.io-client: 4.8.4(supports-color@8.1.1)
       spark-md5: 3.0.2
-      tinymce: 8.11.1
+      tinymce: 8.12.0
     optionalDependencies:
       typescript: '@typescript/typescript6@6.0.2'
     transitivePeerDependencies:
@@ -7217,7 +7217,7 @@ snapshots:
       fdir: 6.5.0(picomatch@4.0.7)
       picomatch: 4.0.7
 
-  tinymce@8.11.1: {}
+  tinymce@8.12.0: {}
 
   to-regex-range@5.0.1:
     dependencies:
