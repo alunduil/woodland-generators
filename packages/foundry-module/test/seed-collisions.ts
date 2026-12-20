@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { uniqueArray } from "./arbitraries";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 /** Keeps a correct generator's failure rate under 1e-9 across fast-check's default 100 cases. */
 const FALSE_FAILURE_PROBABILITY = 1e-11;

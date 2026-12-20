@@ -10,7 +10,7 @@ import {
 } from "../../src/generators/choices";
 import { root } from "../../src/logging";
 import { Rng } from "../../src/random/rng";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { uniqueArray } from "../arbitraries";
 import { seedSets, spreadsSeeds } from "../seed-collisions";
 
@@ -19,9 +19,9 @@ describe("validateChoicesNonEmpty", () => {
     root.level = "silent";
   });
 
-  it("should not throw when choices are non-empty", () => {
-    fc.assert(
-      fc.property(
+  it("should not throw when choices are non-empty", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         uniqueArray(fc.string({ minLength: 1 }), { minLength: 1, maxLength: 10 }),
         (choices) => {
           expect(() => {
@@ -40,9 +40,9 @@ describe("generateSubsetFromChoices", () => {
     root.level = "silent";
   });
 
-  it("should return copy of provided selection when it contains only valid choices", () => {
-    fc.assert(
-      fc.property(
+  it("should return copy of provided selection when it contains only valid choices", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.string(),
         uniqueArray(fc.string({ minLength: 1 }), { minLength: 1, maxLength: 10 }).chain((choices) =>
           fc.record({
@@ -63,9 +63,9 @@ describe("generateSubsetFromChoices", () => {
     );
   });
 
-  it("should always return results from available choices", () => {
-    fc.assert(
-      fc.property(
+  it("should always return results from available choices", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.string(),
         uniqueArray(fc.string({ minLength: 1 }), { minLength: 1, maxLength: 20 }),
         (seed, choices) => {
@@ -78,9 +78,9 @@ describe("generateSubsetFromChoices", () => {
     );
   });
 
-  it("should be deterministic for same seed", () => {
-    fc.assert(
-      fc.property(
+  it("should be deterministic for same seed", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.string(),
         uniqueArray(fc.string({ minLength: 1 }), { minLength: 1, maxLength: 50 }),
         (seed, choices) => {
@@ -96,9 +96,9 @@ describe("generateSubsetFromChoices", () => {
     );
   });
 
-  it("should never return more items than available choices", () => {
-    fc.assert(
-      fc.property(
+  it("should never return more items than available choices", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.string(),
         uniqueArray(fc.string({ minLength: 1 }), { minLength: 1, maxLength: 50 }),
         (seed, choices) => {
@@ -111,9 +111,9 @@ describe("generateSubsetFromChoices", () => {
     );
   });
 
-  it("should always generate non-empty array", () => {
-    fc.assert(
-      fc.property(
+  it("should always generate non-empty array", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.string(),
         uniqueArray(fc.string({ minLength: 1 }), { minLength: 1, maxLength: 50 }),
         (seed, choices) => {
@@ -126,9 +126,9 @@ describe("generateSubsetFromChoices", () => {
     );
   });
 
-  it("should produce different results for different seeds (with sufficient choice diversity)", () => {
-    fc.assert(
-      fc.property(
+  it("should produce different results for different seeds (with sufficient choice diversity)", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         uniqueArray(fc.string({ minLength: 1 }), { minLength: 10, maxLength: 15 }),
         seedSets(),
         (choices, seeds) => {
@@ -145,9 +145,9 @@ describe("generateSubsetFromChoices", () => {
     );
   });
 
-  it("should throw error when user selection contains invalid choices", () => {
-    fc.assert(
-      fc.property(
+  it("should throw error when user selection contains invalid choices", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.string({ minLength: 1 }),
         uniqueArray(fc.string({ minLength: 1 }), { minLength: 1, maxLength: 10 }).chain(
           (validChoices) =>
@@ -173,9 +173,9 @@ describe("generateSubsetFromChoices", () => {
     );
   });
 
-  it("should throw error when user selection contains mix of valid and invalid choices", () => {
-    fc.assert(
-      fc.property(
+  it("should throw error when user selection contains mix of valid and invalid choices", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.string({ minLength: 1 }),
         uniqueArray(fc.string({ minLength: 1 }), { minLength: 2, maxLength: 10 }).chain(
           (validChoices) =>
@@ -208,9 +208,9 @@ describe("generateSingleFromChoices", () => {
     root.level = "silent";
   });
 
-  it("should return provided selection when it's a valid choice", () => {
-    fc.assert(
-      fc.property(
+  it("should return provided selection when it's a valid choice", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.string(),
         uniqueArray(fc.string({ minLength: 1 }), { minLength: 1, maxLength: 10 }),
         (seed, choices) => {
@@ -225,9 +225,9 @@ describe("generateSingleFromChoices", () => {
     );
   });
 
-  it("should always return a choice from available choices", () => {
-    fc.assert(
-      fc.property(
+  it("should always return a choice from available choices", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.string(),
         uniqueArray(fc.string({ minLength: 1 }), { minLength: 1, maxLength: 20 }),
         (seed, choices) => {
@@ -240,9 +240,9 @@ describe("generateSingleFromChoices", () => {
     );
   });
 
-  it("should be deterministic for same seed", () => {
-    fc.assert(
-      fc.property(
+  it("should be deterministic for same seed", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.string(),
         uniqueArray(fc.string({ minLength: 1 }), { minLength: 1, maxLength: 10 }),
         (seed, choices) => {
@@ -258,9 +258,9 @@ describe("generateSingleFromChoices", () => {
     );
   });
 
-  it("should produce different results for different seeds (with sufficient choice diversity)", () => {
-    fc.assert(
-      fc.property(
+  it("should produce different results for different seeds (with sufficient choice diversity)", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         uniqueArray(fc.string({ minLength: 1 }), { minLength: 5, maxLength: 15 }),
         seedSets(),
         (choices, seeds) =>
@@ -271,9 +271,9 @@ describe("generateSingleFromChoices", () => {
     );
   });
 
-  it("should throw error when user selection is invalid", () => {
-    fc.assert(
-      fc.property(
+  it("should throw error when user selection is invalid", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.string({ minLength: 1 }),
         uniqueArray(fc.string({ minLength: 1 }), { minLength: 1, maxLength: 10 }).chain(
           (validChoices) =>
@@ -305,9 +305,9 @@ describe("generateMultipleFromChoices", () => {
     root.level = "silent";
   });
 
-  it("should use provided selections when given", () => {
-    fc.assert(
-      fc.property(
+  it("should use provided selections when given", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.string(),
         fc.record({
           category1: uniqueArray(fc.string({ minLength: 1 }), { minLength: 2, maxLength: 5 }),
@@ -331,9 +331,9 @@ describe("generateMultipleFromChoices", () => {
     );
   });
 
-  it("should generate multiple categories when user selections are undefined", () => {
-    fc.assert(
-      fc.property(
+  it("should generate multiple categories when user selections are undefined", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.string(),
         fc.record({
           category1: uniqueArray(fc.string({ minLength: 1 }), { minLength: 1, maxLength: 5 }),
@@ -356,9 +356,9 @@ describe("generateMultipleFromChoices", () => {
     );
   });
 
-  it("should throw error when user selection contains invalid choices", () => {
-    fc.assert(
-      fc.property(
+  it("should throw error when user selection contains invalid choices", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.string({ minLength: 1 }),
         uniqueArray(fc.string({ minLength: 1 }), { minLength: 1, maxLength: 5 }).chain(
           (validChoices) =>
