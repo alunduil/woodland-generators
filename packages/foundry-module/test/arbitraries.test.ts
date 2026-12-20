@@ -5,6 +5,11 @@
 import { uniqueArray } from "./arbitraries";
 import * as fc from "fast-check";
 
+async function sampleOne<T>(arbitrary: fc.Arbitrary<T>): Promise<T> {
+  const [value] = await fc.sample(arbitrary, { numRuns: 1 });
+  return value!;
+}
+
 describe("uniqueArray", () => {
   it("should generate unique arrays of any type", async () => {
     await fc.assert(
@@ -14,14 +19,10 @@ describe("uniqueArray", () => {
           maxLength: fc.integer({ min: 6, max: 15 }),
         }),
         async (options) => {
-          const intArray = (
-            await fc.sample(uniqueArray(fc.integer(), options), { numRuns: 1 })
-          )[0]!;
+          const intArray = await sampleOne(uniqueArray(fc.integer(), options));
           const uniqueInts = new Set(intArray);
 
-          const stringArray = (
-            await fc.sample(uniqueArray(fc.string(), options), { numRuns: 1 })
-          )[0]!;
+          const stringArray = await sampleOne(uniqueArray(fc.string(), options));
           const uniqueStrings = new Set(stringArray);
 
           const intLengthValid =
@@ -44,9 +45,7 @@ describe("uniqueArray", () => {
       name: fc.string({ minLength: 1, maxLength: 10 }),
     });
 
-    const objects = (
-      await fc.sample(uniqueArray(objectGenerator, { minLength: 2, maxLength: 5 }), { numRuns: 1 })
-    )[0]!;
+    const objects = await sampleOne(uniqueArray(objectGenerator, { minLength: 2, maxLength: 5 }));
 
     const objectStrings = objects.map((obj) => JSON.stringify(obj));
     const uniqueObjectStrings = new Set(objectStrings);
