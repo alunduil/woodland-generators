@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { minimumDistinct, seedSets, spreadsSeeds } from "./seed-collisions";
+import { minimumDistinct, SEED_COUNT, seedSets, spreadsSeeds } from "./seed-collisions";
 import fc from "fast-check";
 
 /** Exact probability that uniform draws give fewer than `limit` distinct outputs. */
@@ -25,7 +25,7 @@ describe("minimumDistinct", () => {
   it("should fail a uniform generator less than once in 1e11 seed sets", () => {
     fc.assert(
       fc.property(
-        fc.integer({ min: 30, max: 40 }),
+        fc.integer(SEED_COUNT),
         fc.integer({ min: 5, max: 225 }),
         (seedCount, outcomeCount) =>
           probabilityBelow(minimumDistinct(seedCount, outcomeCount), seedCount, outcomeCount) <

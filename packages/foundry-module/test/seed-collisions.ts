@@ -8,9 +8,27 @@ import fc from "fast-check";
 /** Keeps a property's failure rate under 1e-9 across fast-check's default 100 cases. */
 const FALSE_FAILURE_PROBABILITY = 1e-11;
 
-/** Distinct seeds, enough of them for `minimumDistinct` to accept five or more outcomes. */
+/** Enough seeds for `minimumDistinct` to accept five or more outcomes. */
+export const SEED_COUNT = { min: 30, max: 40 };
+
+/** Sets of distinct seeds, sized within `SEED_COUNT`. */
 export function seedSets(): fc.Arbitrary<string[]> {
-  return uniqueArray(fc.string(), { minLength: 30, maxLength: 40 });
+  return uniqueArray(fc.string(), { minLength: SEED_COUNT.min, maxLength: SEED_COUNT.max });
+}
+
+/**
+ * Upper bound on the chance that `seedCount` independent draws all land in some
+ * set of `distinct` outputs, when no output is likelier than 1 / `outcomeCount`.
+ * The union bound: C(outcomeCount, distinct) * (distinct / outcomeCount) ^ seedCount.
+ */
+function confinementBound(distinct: number, seedCount: number, outcomeCount: number): number {
+  let sets = 1;
+
+  for (let i = 1; i <= distinct; i++) {
+    sets *= (outcomeCount - i + 1) / i;
+  }
+
+  return sets * Math.pow(distinct / outcomeCount, seedCount);
 }
 
 /**
@@ -18,29 +36,19 @@ export function seedSets(): fc.Arbitrary<string[]> {
  * probability under `FALSE_FAILURE_PROBABILITY`, when no output is likelier than
  * 1 / `outcomeCount`. Throws when that count is one, which a generator ignoring
  * its seed also reaches.
- *
- * The chance that all draws land in some set of d outputs is at most
- * C(outcomeCount, d) * (d / outcomeCount) ^ seedCount, by the union bound.
  */
 export function minimumDistinct(seedCount: number, outcomeCount: number): number {
-  let ruledOut = 0;
-  let sets = 1;
+  let distinct = 1;
 
-  for (let d = 1; d <= outcomeCount; d++) {
-    sets *= (outcomeCount - d + 1) / d;
-
-    if (sets * Math.pow(d / outcomeCount, seedCount) >= FALSE_FAILURE_PROBABILITY) {
-      break;
-    }
-
-    ruledOut = d;
+  while (confinementBound(distinct, seedCount, outcomeCount) < FALSE_FAILURE_PROBABILITY) {
+    distinct++;
   }
 
-  if (ruledOut === 0) {
+  if (distinct === 1) {
     throw new Error(`${seedCount} seeds over ${outcomeCount} outcomes can't show the seed is used`);
   }
 
-  return ruledOut + 1;
+  return distinct;
 }
 
 /**
