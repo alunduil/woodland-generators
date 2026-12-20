@@ -4,13 +4,13 @@
 
 import { generateName, CHARACTER_NAMES } from "../../src/generators/name";
 import { seedSets, spreadsSeeds } from "../seed-collisions";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 describe("generateName", () => {
   describe("property: deterministic generation", () => {
-    it("should return the same name for the same seed", () => {
-      fc.assert(
-        fc.property(fc.string(), (seed) => {
+    it("should return the same name for the same seed", async () => {
+      await fc.assert(
+        fc.asyncProperty(fc.string(), (seed) => {
           const name1 = generateName({ seed });
           const name2 = generateName({ seed });
           return name1 === name2;
@@ -18,9 +18,9 @@ describe("generateName", () => {
       );
     });
 
-    it("should return different names for different seeds", () => {
-      fc.assert(
-        fc.property(seedSets(), (seeds) =>
+    it("should return different names for different seeds", async () => {
+      await fc.assert(
+        fc.asyncProperty(seedSets(), (seeds) =>
           spreadsSeeds(seeds, CHARACTER_NAMES.length, (seed) => generateName({ seed })),
         ),
       );
@@ -28,9 +28,9 @@ describe("generateName", () => {
   });
 
   describe("property: user name injection", () => {
-    it("should return provided name regardless of seed", () => {
-      fc.assert(
-        fc.property(
+    it("should return provided name regardless of seed", async () => {
+      await fc.assert(
+        fc.asyncProperty(
           fc.string(),
           fc.string().filter((s) => s.length > 0),
           (seed, providedName) => {
@@ -43,11 +43,11 @@ describe("generateName", () => {
   });
 
   describe("property: valid name selection", () => {
-    it("should always return a name from the valid set", () => {
+    it("should always return a name from the valid set", async () => {
       const validNames = [...CHARACTER_NAMES];
 
-      fc.assert(
-        fc.property(fc.string(), (seed) => {
+      await fc.assert(
+        fc.asyncProperty(fc.string(), (seed) => {
           const result = generateName({ seed });
           return (validNames as readonly string[]).includes(result);
         }),

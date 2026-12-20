@@ -3,21 +3,25 @@
 // SPDX-License-Identifier: MIT
 
 import { uniqueArray } from "./arbitraries";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 describe("uniqueArray", () => {
-  it("should generate unique arrays of any type", () => {
-    fc.assert(
-      fc.property(
+  it("should generate unique arrays of any type", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.record({
           minLength: fc.integer({ min: 1, max: 5 }),
           maxLength: fc.integer({ min: 6, max: 15 }),
         }),
-        (options) => {
-          const intArray = fc.sample(uniqueArray(fc.integer(), options), 1)[0]!;
+        async (options) => {
+          const intArray = (
+            await fc.sample(uniqueArray(fc.integer(), options), { numRuns: 1 })
+          )[0]!;
           const uniqueInts = new Set(intArray);
 
-          const stringArray = fc.sample(uniqueArray(fc.string(), options), 1)[0]!;
+          const stringArray = (
+            await fc.sample(uniqueArray(fc.string(), options), { numRuns: 1 })
+          )[0]!;
           const uniqueStrings = new Set(stringArray);
 
           const intLengthValid =
@@ -34,13 +38,15 @@ describe("uniqueArray", () => {
     );
   });
 
-  it("should work with complex objects", () => {
+  it("should work with complex objects", async () => {
     const objectGenerator = fc.record({
       id: fc.integer(),
       name: fc.string({ minLength: 1, maxLength: 10 }),
     });
 
-    const objects = fc.sample(uniqueArray(objectGenerator, { minLength: 2, maxLength: 5 }), 1)[0]!;
+    const objects = (
+      await fc.sample(uniqueArray(objectGenerator, { minLength: 2, maxLength: 5 }), { numRuns: 1 })
+    )[0]!;
 
     const objectStrings = objects.map((obj) => JSON.stringify(obj));
     const uniqueObjectStrings = new Set(objectStrings);
@@ -50,10 +56,13 @@ describe("uniqueArray", () => {
     expect(objects.length).toBeLessThanOrEqual(5);
   });
 
-  it("should handle edge cases gracefully", () => {
+  it("should handle edge cases gracefully", async () => {
     // Three possible values force duplicates.
     const limitedIntGenerator = fc.integer({ min: 1, max: 3 });
-    const result = fc.sample(uniqueArray(limitedIntGenerator, { minLength: 1, maxLength: 3 }), 10);
+    const result = await fc.sample(
+      uniqueArray(limitedIntGenerator, { minLength: 1, maxLength: 3 }),
+      { numRuns: 10 },
+    );
 
     result.forEach((array) => {
       expect(array.length).toBeGreaterThanOrEqual(1);

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { minimumDistinct, SEED_COUNT, seedSets, spreadsSeeds } from "./seed-collisions";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 /** Exact probability that uniform draws give fewer than `limit` distinct outputs. */
 function probabilityBelow(limit: number, seedCount: number, outcomeCount: number): number {
@@ -22,9 +22,9 @@ function probabilityBelow(limit: number, seedCount: number, outcomeCount: number
 }
 
 describe("minimumDistinct", () => {
-  it("should fail a uniform generator less than once in 1e11 seed sets", () => {
-    fc.assert(
-      fc.property(
+  it("should fail a uniform generator less than once in 1e11 seed sets", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.integer(SEED_COUNT),
         fc.integer({ min: 5, max: 225 }),
         (seedCount, outcomeCount) =>
@@ -41,9 +41,9 @@ describe("minimumDistinct", () => {
 });
 
 describe("spreadsSeeds", () => {
-  it("should reject a generator that ignores its seed", () => {
-    fc.assert(
-      fc.property(
+  it("should reject a generator that ignores its seed", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         seedSets(),
         fc.integer({ min: 5, max: 225 }),
         (seeds, outcomeCount) => !spreadsSeeds(seeds, outcomeCount, () => "constant"),
@@ -51,16 +51,18 @@ describe("spreadsSeeds", () => {
     );
   });
 
-  it("should reject a generator that reaches few of its outcomes", () => {
-    fc.assert(
-      fc.property(
+  it("should reject a generator that reaches few of its outcomes", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         seedSets(),
         (seeds) => !spreadsSeeds(seeds, 100, (seed) => seeds.indexOf(seed) % 5),
       ),
     );
   });
 
-  it("should accept a generator that gives every seed its own output", () => {
-    fc.assert(fc.property(seedSets(), (seeds) => spreadsSeeds(seeds, 100, (seed) => seed)));
+  it("should accept a generator that gives every seed its own output", async () => {
+    await fc.assert(
+      fc.asyncProperty(seedSets(), (seeds) => spreadsSeeds(seeds, 100, (seed) => seed)),
+    );
   });
 });

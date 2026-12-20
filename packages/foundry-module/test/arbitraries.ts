@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 export function uniqueArray<T>(
   generator: fc.Arbitrary<T>,
