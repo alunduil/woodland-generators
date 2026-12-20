@@ -34,9 +34,9 @@ describe("minimumDistinct", () => {
     );
   });
 
-  it("should throw when too few seeds could tell a constant generator apart", () => {
-    expect(() => minimumDistinct(5, 22)).toThrow("can't show the seed is used");
-    expect(() => minimumDistinct(30, 1)).toThrow("can't show the seed is used");
+  it("should throw when the seeds can't detect an ignored seed", () => {
+    expect(() => minimumDistinct(5, 22)).toThrow("can't detect an ignored seed");
+    expect(() => minimumDistinct(30, 1)).toThrow("can't detect an ignored seed");
   });
 });
 
