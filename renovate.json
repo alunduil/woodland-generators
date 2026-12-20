@@ -61,11 +61,6 @@
       "automerge": false
     },
     {
-      "description": "Only a scheduled workflow runs this action, so a broken update can merge with every check green",
-      "matchDepNames": ["peter-evans/create-issue-from-file"],
-      "automerge": false
-    },
-    {
       "matchManagers": ["npm"],
       "addLabels": ["npm"]
     },
