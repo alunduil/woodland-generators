@@ -11,8 +11,8 @@ import {
 import { root } from "../../src/logging";
 import { Rng } from "../../src/random/rng";
 import fc from "fast-check";
-import { uniqueArray, uniquePairs } from "../arbitraries";
-import { enoughPairsDiffer, getCollisionThreshold } from "../seed-collisions";
+import { uniqueArray } from "../arbitraries";
+import { seedSets, spreadsSeeds } from "../seed-collisions";
 
 describe("validateChoicesNonEmpty", () => {
   beforeEach(() => {
@@ -129,22 +129,13 @@ describe("generateSubsetFromChoices", () => {
   it("should produce different results for different seeds (with sufficient choice diversity)", () => {
     fc.assert(
       fc.property(
-        uniqueArray(fc.string({ minLength: 1 }), { minLength: 10, maxLength: 15 }).chain(
-          (choices) => {
-            const totalCombinations = Math.pow(2, choices.length) - 1;
-            const minPairs = Math.max(5, Math.floor(Math.sqrt(totalCombinations)));
-            const maxPairs = Math.max(10, Math.floor(totalCombinations * 0.1));
+        uniqueArray(fc.string({ minLength: 1 }), { minLength: 10, maxLength: 15 }),
+        seedSets(),
+        (choices, seeds) => {
+          // A singleton is the likeliest subset: one of n sizes, then one of n choices.
+          const outcomeCount = Math.pow(choices.length, 2);
 
-            return uniquePairs(fc.string(), { minLength: minPairs, maxLength: maxPairs }).map(
-              (seedPairs) => ({ choices, seedPairs, totalCombinations }),
-            );
-          },
-        ),
-        ({ choices, seedPairs, totalCombinations }) => {
-          const threshold = getCollisionThreshold(totalCombinations);
-          const targetCount = Math.max(1, Math.floor(seedPairs.length * threshold));
-
-          return enoughPairsDiffer(seedPairs, targetCount, (seed) =>
+          return spreadsSeeds(seeds, outcomeCount, (seed) =>
             JSON.stringify(
               generateSubsetFromChoices("test", undefined, choices, new Rng(seed), root),
             ),
@@ -270,24 +261,12 @@ describe("generateSingleFromChoices", () => {
   it("should produce different results for different seeds (with sufficient choice diversity)", () => {
     fc.assert(
       fc.property(
-        uniqueArray(fc.string({ minLength: 1 }), { minLength: 5, maxLength: 15 }).chain(
-          (choices) => {
-            const minPairs = Math.max(10, Math.floor(choices.length * 1.5));
-            const maxPairs = Math.max(15, choices.length * 2);
-
-            return uniquePairs(fc.string(), { minLength: minPairs, maxLength: maxPairs }).map(
-              (seedPairs) => ({ choices, seedPairs }),
-            );
-          },
-        ),
-        ({ choices, seedPairs }) => {
-          const targetSuccessRate = getCollisionThreshold(choices.length);
-          const targetCount = Math.ceil(seedPairs.length * targetSuccessRate);
-
-          return enoughPairsDiffer(seedPairs, targetCount, (seed) =>
+        uniqueArray(fc.string({ minLength: 1 }), { minLength: 5, maxLength: 15 }),
+        seedSets(),
+        (choices, seeds) =>
+          spreadsSeeds(seeds, choices.length, (seed) =>
             generateSingleFromChoices("test", undefined, choices, new Rng(seed), root),
-          );
-        },
+          ),
       ),
     );
   });

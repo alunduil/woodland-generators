@@ -3,8 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { generateName, CHARACTER_NAMES } from "../../src/generators/name";
-import { uniquePairs } from "../arbitraries";
-import { enoughPairsDiffer, getCollisionThreshold } from "../seed-collisions";
+import { seedSets, spreadsSeeds } from "../seed-collisions";
 import fc from "fast-check";
 
 describe("generateName", () => {
@@ -21,14 +20,8 @@ describe("generateName", () => {
 
     it("should return different names for different seeds", () => {
       fc.assert(
-        fc.property(
-          uniquePairs(fc.string(), { minLength: 5, maxLength: 15 }), // Ensure enough pairs for meaningful statistics
-          (seedPairs) => {
-            const targetSuccessRate = getCollisionThreshold(CHARACTER_NAMES.length);
-            const targetCount = Math.ceil(seedPairs.length * targetSuccessRate);
-
-            return enoughPairsDiffer(seedPairs, targetCount, (seed) => generateName({ seed }));
-          },
+        fc.property(seedSets(), (seeds) =>
+          spreadsSeeds(seeds, CHARACTER_NAMES.length, (seed) => generateName({ seed })),
         ),
       );
     });

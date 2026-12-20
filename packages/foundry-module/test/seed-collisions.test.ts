@@ -2,49 +2,65 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { enoughPairsDiffer, getCollisionThreshold } from "./seed-collisions";
+import { minimumDistinct, SEED_COUNT, seedSets, spreadsSeeds } from "./seed-collisions";
+import fc from "fast-check";
 
-describe("getCollisionThreshold", () => {
-  it("should calculate appropriate thresholds based on name count", () => {
-    expect(getCollisionThreshold(5)).toBeGreaterThan(0.3);
-    expect(getCollisionThreshold(5)).toBeLessThan(1.0);
+/** Exact probability that uniform draws give fewer than `limit` distinct outputs. */
+function probabilityBelow(limit: number, seedCount: number, outcomeCount: number): number {
+  let byDistinct = [1];
 
-    expect(getCollisionThreshold(10)).toBeLessThan(getCollisionThreshold(50));
-    expect(getCollisionThreshold(50)).toBeLessThan(getCollisionThreshold(150));
+  for (let draw = 0; draw < seedCount; draw++) {
+    const next = new Array<number>(byDistinct.length + 1).fill(0);
+    byDistinct.forEach((probability, distinct) => {
+      next[distinct]! += (probability * distinct) / outcomeCount;
+      next[distinct + 1]! += (probability * (outcomeCount - distinct)) / outcomeCount;
+    });
+    byDistinct = next;
+  }
 
-    expect(getCollisionThreshold(10)).toBe(0.4);
-    expect(getCollisionThreshold(25)).toBe(0.6);
-    expect(getCollisionThreshold(50)).toBe(0.75);
-    expect(getCollisionThreshold(100)).toBe(0.85);
-    expect(getCollisionThreshold(200)).toBe(0.9);
+  return byDistinct.slice(0, limit).reduce((sum, probability) => sum + probability, 0);
+}
+
+describe("minimumDistinct", () => {
+  it("should fail a uniform generator less than once in 1e11 seed sets", () => {
+    fc.assert(
+      fc.property(
+        fc.integer(SEED_COUNT),
+        fc.integer({ min: 5, max: 225 }),
+        (seedCount, outcomeCount) =>
+          probabilityBelow(minimumDistinct(seedCount, outcomeCount), seedCount, outcomeCount) <
+          1e-11,
+      ),
+    );
   });
 
-  it("should handle edge cases", () => {
-    expect(getCollisionThreshold(0)).toBe(0.4);
-    expect(getCollisionThreshold(1)).toBe(0.4);
-    expect(getCollisionThreshold(Number.MAX_SAFE_INTEGER)).toBe(0.9);
+  it("should throw when the seeds can't detect an ignored seed", () => {
+    expect(() => minimumDistinct(5, 22)).toThrow("can't detect an ignored seed");
+    expect(() => minimumDistinct(30, 1)).toThrow("can't detect an ignored seed");
   });
 });
 
-describe("enoughPairsDiffer", () => {
-  const pairs: [string, string][] = [
-    ["a", "b"],
-    ["c", "c"],
-    ["d", "e"],
-  ];
-  const identity = (seed: string) => seed;
-
-  it("should pass when the differing pairs reach the target", () => {
-    expect(enoughPairsDiffer(pairs, 2, identity)).toBe(true);
+describe("spreadsSeeds", () => {
+  it("should reject a generator that ignores its seed", () => {
+    fc.assert(
+      fc.property(
+        seedSets(),
+        fc.integer({ min: 5, max: 225 }),
+        (seeds, outcomeCount) => !spreadsSeeds(seeds, outcomeCount, () => "constant"),
+      ),
+    );
   });
 
-  it("should fail when the differing pairs fall short of the target", () => {
-    expect(enoughPairsDiffer(pairs, 3, identity)).toBe(false);
+  it("should reject a generator that reaches few of its outcomes", () => {
+    fc.assert(
+      fc.property(
+        seedSets(),
+        (seeds) => !spreadsSeeds(seeds, 100, (seed) => seeds.indexOf(seed) % 5),
+      ),
+    );
   });
 
-  it("should stop generating once the target is reached", () => {
-    const generate = jest.fn(identity);
-    enoughPairsDiffer(pairs, 1, generate);
-    expect(generate).toHaveBeenCalledTimes(2);
+  it("should accept a generator that gives every seed its own output", () => {
+    fc.assert(fc.property(seedSets(), (seeds) => spreadsSeeds(seeds, 100, (seed) => seed)));
   });
 });

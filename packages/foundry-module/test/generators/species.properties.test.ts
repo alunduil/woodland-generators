@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: MIT
 
 import { generateSpecies, EXTENDED_WOODLAND_SPECIES } from "../../src/generators/species";
-import { uniqueArray, uniquePairs } from "../arbitraries";
-import { enoughPairsDiffer, getCollisionThreshold } from "../seed-collisions";
+import { uniqueArray } from "../arbitraries";
+import { seedSets, spreadsSeeds } from "../seed-collisions";
 import fc from "fast-check";
 import { root } from "../../src/logging";
 
@@ -115,15 +115,11 @@ describe("generateSpecies", () => {
 
     it("should return different species for different seeds with 'other' singleton", () => {
       fc.assert(
-        fc.property(uniquePairs(fc.string(), { minLength: 10, maxLength: 20 }), (seedPairs) => {
-          const choices = ["other"];
-          const targetSuccessRate = getCollisionThreshold(EXTENDED_WOODLAND_SPECIES.length);
-          const targetCount = Math.ceil(seedPairs.length * targetSuccessRate);
-
-          return enoughPairsDiffer(seedPairs, targetCount, (seed) =>
-            generateSpecies({ seed, choices }),
-          );
-        }),
+        fc.property(seedSets(), (seeds) =>
+          spreadsSeeds(seeds, EXTENDED_WOODLAND_SPECIES.length, (seed) =>
+            generateSpecies({ seed, choices: ["other"] }),
+          ),
+        ),
       );
     });
   });
