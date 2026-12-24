@@ -13,8 +13,12 @@
       "url": "https://github.com/alunduil"
     }
   ],
-  "esmodules": ["dist/module.js"],
-  "styles": ["dist/styles/module.css"],
+  "esmodules": [
+    "dist/module.js"
+  ],
+  "styles": [
+    "dist/styles/module.css"
+  ],
   "languages": [
     {
       "lang": "en",
