@@ -18,6 +18,10 @@ commit subjects since the last release and keeps a pull request open with the
 bump they imply. It accumulates until someone merges it. No other action cuts a
 release.
 
+`always-update` in `release-please-config.json` refreshes that pull request on
+every push to `main`, including pushes that change no release notes. Its checks
+therefore run against current `main`.
+
 Before 1.0 the arithmetic is compressed: a breaking change bumps the minor
 version, and so does a `feat`.
 
