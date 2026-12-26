@@ -2,7 +2,7 @@
   "id": "woodland-generators",
   "title": "Woodland Generators",
   "description": "Unofficial generators for Root: The Tabletop RPG. Not affiliated with, endorsed by, or authorized by Magpie Games or Leder Games.",
-  "version": "0.0.0",
+  "version": "0.4.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14"
