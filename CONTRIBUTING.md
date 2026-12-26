@@ -74,26 +74,10 @@ decisions in `docs/adr/`.
    pnpm run test:watch
    ```
 
-## Use the devcontainer
-
-The devcontainer installs the tools that the hooks and tests need, so you can
-skip the local tool setup. Open your clone in an [editor with devcontainer
-support][devcontainers].
-
-The devcontainer has `prek` instead of `pre-commit`, so run the hooks there with
-`prek run --all-files`.
-
-To check the environment, run the smoke test inside it:
-
-```bash
-.devcontainer/smoke-test.sh
-```
-
-The smoke test checks that:
-
-- mise has installed every tool in `mise.toml`
-- every hook in `.pre-commit-config.yaml` passes on every file
-- a commit in a temporary clone passes the installed hooks
+The repository also ships a [devcontainer](.devcontainer/devcontainer.json) with
+Node, pnpm, `prek`, `shellcheck`, and Vale preinstalled. Open the repository in
+a supporting editor to skip the local tool setup. Run the hooks there with
+`prek run --all-files`, because the container has no `pre-commit`.
 
 ## Checks
 
@@ -296,7 +280,6 @@ maintainer merges the PR once it's approved.
 [bug-template]:
   https://github.com/alunduil/woodland-generators/issues/new?template=bug-report.yml
 [conventional-commits]: https://www.conventionalcommits.org/en/v1.0.0/
-[devcontainers]: https://containers.dev/supporting
 [discussions-general]:
   https://github.com/alunduil/woodland-generators/discussions/categories/general
 [discussions-ideas]:
