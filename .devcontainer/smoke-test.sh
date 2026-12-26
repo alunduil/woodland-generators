@@ -8,43 +8,39 @@ set -euo pipefail
 
 check_tools_installed() {
   echo "==> Checking for missing tools"
-  # mise exits zero even when tools are missing.
-  local missing
-  missing=$(mise ls --missing)
-  if [[ -n $missing ]]; then
-    echo "$missing" >&2
-    return 1
-  fi
+  # Unlike `mise ls --missing`, this also fails on a tool that mise.lock lacks.
+  mise install --dry-run-code
 }
 
 check_hooks_pass() {
   echo "==> Running the hooks on every file"
   # A new Codespace has main checked out, which no-commit-to-branch rejects.
-  SKIP=no-commit-to-branch pre-commit run --all-files --show-diff-on-failure
+  SKIP=no-commit-to-branch prek run --all-files --show-diff-on-failure
 }
 
 # A temporary clone protects the caller's branch and index.
 check_commit_succeeds() (
   echo "==> Committing with the installed hooks"
-  hooks=$(realpath "$(git rev-parse --git-path hooks)")
-  # Git skips a missing hook silently.
-  if [[ ! -x $hooks/pre-commit ]]; then
-    echo "No pre-commit hook in $hooks" >&2
-    return 1
-  fi
+  # git commit succeeds silently when no hook is installed.
+  git hook list pre-commit
 
+  # Hooks can live in the hooks directory or in the repository's git config.
+  hooks=$(realpath "$(git rev-parse --git-path hooks)")
+  config=$(realpath "$(git rev-parse --git-path config)")
   scratch=$(mktemp -d)
   trap 'rm -rf "$scratch"' EXIT
   git clone --quiet . "$scratch"
   cd "$scratch"
+  cp "$config" .git/config
+  git config core.hooksPath "$hooks"
+
   export MISE_TRUSTED_CONFIG_PATHS="$scratch"
   pnpm install --frozen-lockfile --prefer-offline
   git switch --quiet --create smoke-test
 
   echo "# Smoke test" >smoke-test.md
   git add smoke-test.md
-  git -c core.hooksPath="$hooks" \
-    -c user.name=smoke-test -c user.email=smoke-test@localhost \
+  git -c user.name=smoke-test -c user.email=smoke-test@localhost \
     commit --no-gpg-sign --message "chore: smoke-test the devcontainer"
 )
 

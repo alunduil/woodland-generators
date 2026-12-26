@@ -7,7 +7,6 @@
     "ghcr.io/devcontainers/features/git:1": {},
     "ghcr.io/devcontainers-extra/features/shellcheck:1": {},
     "ghcr.io/devcontainers-extra/features/mise:1": {},
-    "ghcr.io/devcontainers-extra/features/pre-commit:2": {},
     "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
   },
   // Configure tool-specific properties
@@ -65,7 +64,7 @@
   "remoteEnv": {
     // Git hooks and postCreateCommand skip the login shell that would
     // otherwise put these on PATH.
-    "PATH": "/home/node/.local/share/mise/shims:/usr/local/py-utils/bin:${containerEnv:PATH}",
+    "PATH": "/home/node/.local/share/mise/shims:${containerEnv:PATH}",
     // Moves .claude.json from the home directory into the volume.
     "CLAUDE_CONFIG_DIR": "/home/node/.claude",
     // Without a host token, Claude offers its normal login.

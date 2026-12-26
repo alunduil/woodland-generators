@@ -89,7 +89,7 @@ To check the environment, run the smoke test inside it:
 The smoke test checks that:
 
 - every tool in `mise.toml` is installed
-- the `pre-commit` hooks pass on every file
+- every hook in `.pre-commit-config.yaml` passes on every file
 - a commit succeeds in a temporary clone with the installed hooks
 
 ## Checks

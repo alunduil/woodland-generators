@@ -31,7 +31,7 @@ git config --global --add safe.directory /workspace
 
 # Set up pre-commit hooks
 echo "🪝 Setting up pre-commit hooks..."
-pre-commit install
+prek install
 
 echo "✅ Development environment setup complete!"
 echo "🎯 You can now start developing your CLI tool."
