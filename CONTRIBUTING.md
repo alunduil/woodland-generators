@@ -77,8 +77,8 @@ decisions in `docs/adr/`.
 ## Use the devcontainer
 
 The devcontainer installs the tools that the hooks and tests need, so you can
-skip the local tool setup. [Open the repository in a Codespace][codespace], or
-open your clone in a [supporting editor][devcontainers].
+skip the local tool setup. Open your clone in a [supporting
+editor][devcontainers].
 
 To check the environment, run the smoke test inside it:
 
@@ -292,7 +292,6 @@ maintainer merges the PR once it's approved.
 
 [bug-template]:
   https://github.com/alunduil/woodland-generators/issues/new?template=bug-report.yml
-[codespace]: https://codespaces.new/alunduil/woodland-generators
 [conventional-commits]: https://www.conventionalcommits.org/en/v1.0.0/
 [devcontainers]: https://containers.dev/supporting
 [discussions-general]:

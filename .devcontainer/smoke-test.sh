@@ -14,7 +14,7 @@ check_tools_installed() {
 
 check_hooks_pass() {
   echo "==> Running the hooks on every file"
-  # A new Codespace has main checked out, which no-commit-to-branch rejects.
+  # A fresh clone has main checked out, which no-commit-to-branch rejects.
   SKIP=no-commit-to-branch prek run --all-files --show-diff-on-failure
 }
 
