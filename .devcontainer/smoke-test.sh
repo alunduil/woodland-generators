@@ -18,30 +18,36 @@ check_hooks_pass() {
   SKIP=no-commit-to-branch prek run --all-files --show-diff-on-failure
 }
 
+clone_with_installed_hooks() {
+  local target=$1 hooks
+  hooks=$(realpath "$(git rev-parse --git-path hooks)")
+  git clone --quiet . "$target"
+  # Hooks can live in the repository's git config or in the hooks directory.
+  cp "$(git rev-parse --git-path config)" "$target/.git/config"
+  git -C "$target" config core.hooksPath "$hooks"
+}
+
+commit_on_scratch_branch() {
+  git switch --quiet --create smoke-test
+  echo "# Smoke test" >smoke-test.md
+  git add smoke-test.md
+  git -c user.name=smoke-test -c user.email=smoke-test@localhost \
+    commit --no-gpg-sign --message "chore: smoke-test the devcontainer"
+}
+
 # A temporary clone protects the caller's branch and index.
 check_commit_succeeds() (
   echo "==> Committing with the installed hooks"
   # git commit succeeds silently when no hook is installed.
   git hook list pre-commit
 
-  # Hooks can live in the hooks directory or in the repository's git config.
-  hooks=$(realpath "$(git rev-parse --git-path hooks)")
-  config=$(realpath "$(git rev-parse --git-path config)")
   scratch=$(mktemp -d)
   trap 'rm -rf "$scratch"' EXIT
-  git clone --quiet . "$scratch"
+  clone_with_installed_hooks "$scratch"
   cd "$scratch"
-  cp "$config" .git/config
-  git config core.hooksPath "$hooks"
-
   export MISE_TRUSTED_CONFIG_PATHS="$scratch"
   pnpm install --frozen-lockfile --prefer-offline
-  git switch --quiet --create smoke-test
-
-  echo "# Smoke test" >smoke-test.md
-  git add smoke-test.md
-  git -c user.name=smoke-test -c user.email=smoke-test@localhost \
-    commit --no-gpg-sign --message "chore: smoke-test the devcontainer"
+  commit_on_scratch_branch
 )
 
 cd "$(dirname "$0")/.."
