@@ -79,15 +79,14 @@ To skip the local tool setup, open the repository in its
 
 ## Checks
 
-With [mise][mise] installed, run these once:
+Outside the devcontainer, install [mise][mise], then run these once:
 
 ```bash
 mise install
 prek install
 ```
 
-The hooks then run on every commit, and CI runs them again with the tests. The
-devcontainer does this for you.
+The hooks then run on every commit, and CI runs them again with the tests.
 
 The `Audit production dependencies` check fails when a production dependency
 carries a high or critical advisory, even if your pull request didn't touch
