@@ -198,7 +198,7 @@ jobs:
 
       # `Check CI results` fails when this job skips, so only the build step is
       # conditional. HEAD^1 is the base branch on a pull request and the
-      # previous commit on main. A failed diff counts as a change.
+      # previous commit on main. If the comparison fails, the build runs.
       - name: Detect devcontainer changes
         id: diff
         run: |

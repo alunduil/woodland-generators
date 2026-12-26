@@ -77,8 +77,11 @@ decisions in `docs/adr/`.
 ## Use the devcontainer
 
 The devcontainer installs the tools that the hooks and tests need, so you can
-skip the local tool setup. Open your clone in a [supporting
-editor][devcontainers].
+skip the local tool setup. Open your clone in an [editor with devcontainer
+support][devcontainers].
+
+The devcontainer has `prek` instead of `pre-commit`, so run the hooks there with
+`prek run --all-files`.
 
 To check the environment, run the smoke test inside it:
 
@@ -88,9 +91,9 @@ To check the environment, run the smoke test inside it:
 
 The smoke test checks that:
 
-- every tool in `mise.toml` is installed
+- mise has installed every tool in `mise.toml`
 - every hook in `.pre-commit-config.yaml` passes on every file
-- a commit succeeds in a temporary clone with the installed hooks
+- a commit in a temporary clone passes the installed hooks
 
 ## Checks
 

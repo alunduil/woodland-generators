@@ -15,7 +15,7 @@ on:
   workflow_call:
     inputs:
       dry-run:
-        description: Check links only, without reporting them or building the devcontainer
+        description: Run only the link check
         type: boolean
         default: false
 
@@ -142,7 +142,7 @@ jobs:
             }
 
   # Devcontainer features float on major tags, so the build can break without a
-  # commit here. CI builds the devcontainer on pull requests that change it.
+  # commit here.
   devcontainer-rebuild:
     name: Rebuild the devcontainer
     if: ${{ !inputs.dry-run }}
