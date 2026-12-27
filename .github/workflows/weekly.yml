@@ -15,7 +15,7 @@ on:
   workflow_call:
     inputs:
       dry-run:
-        description: Check links without opening or updating the report issue
+        description: Run only the link check
         type: boolean
         default: false
 
@@ -140,3 +140,20 @@ jobs:
               });
               core.info(`Created issue #${created.number}`);
             }
+
+  # Devcontainer features float on major tags, so the build can break without a
+  # commit here.
+  devcontainer-rebuild:
+    name: Rebuild the devcontainer
+    if: ${{ !inputs.dry-run }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Smoke-test the devcontainer
+        uses: ./.github/actions/smoke-test-devcontainer

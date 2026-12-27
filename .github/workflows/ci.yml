@@ -184,6 +184,38 @@ jobs:
     with:
       dry-run: true
 
+  devcontainer:
+    name: Build the devcontainer
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # `Check CI results` fails when this job skips, so only the build step is
+      # conditional. HEAD^1 is the base branch on a pull request and the
+      # previous commit on main. If the comparison fails, the build runs.
+      - name: Detect devcontainer changes
+        id: diff
+        run: |
+          devcontainer_inputs=(
+            .devcontainer mise.toml mise.lock .pre-commit-config.yaml
+            .github/actions/smoke-test-devcontainer
+          )
+          if git diff --quiet HEAD^1 HEAD -- "${devcontainer_inputs[@]}"; then
+            echo "::notice::Skipped the build: no devcontainer inputs changed."
+          else
+            echo "changed=true" >>"$GITHUB_OUTPUT"
+          fi
+
+      - name: Smoke-test the devcontainer
+        if: steps.diff.outputs.changed == 'true'
+        uses: ./.github/actions/smoke-test-devcontainer
+
   # Per-cell contexts from `test` change with the matrix, so rulesets require
   # this job instead, under the `name:` every managed repo shares. A skipped
   # required check counts as passing, hence `always()`: under `!cancelled()` a
@@ -192,6 +224,7 @@ jobs:
     runs-on: ubuntu-26.04
     needs:
       - test
+      - devcontainer
       - stale-pull-requests
       - workflow-changes
       - dry-run-weekly
