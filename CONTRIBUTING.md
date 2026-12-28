@@ -43,7 +43,7 @@ decisions in `docs/adr/`.
 - **Install `jq`** - the `commit-msg` hook needs it and rejects every commit
   without it
 - **Keep strict typing** - `tsc --noEmit` runs as a check and has to pass
-- **Run the checks** before submitting - see [Checks](#checks) below
+- **Install the hooks** - see [Checks](#checks) below
 - **Keep PRs focused** - one feature or fix per PR
 
 ## Quick start
@@ -74,21 +74,19 @@ decisions in `docs/adr/`.
    pnpm run test:watch
    ```
 
-The repository also ships a [devcontainer](.devcontainer/devcontainer.json) with
-Node, pnpm, `pre-commit`, `shellcheck`, and Vale preinstalled. Open the
-repository in a supporting editor to skip the local tool setup.
+To skip the local tool setup, open the repository in its
+[devcontainer](.devcontainer/devcontainer.json).
 
 ## Checks
 
-Run both before submitting. `pre-commit` doesn't run the tests:
+Outside the devcontainer, install [mise][mise], then run these once:
 
 ```bash
-pre-commit run --all-files   # formatting, lint, types, prose, links
-pnpm test                    # Jest suite
+mise install
+prek install
 ```
 
-Many hooks fix files in place, so re-stage anything they touch. The full hook
-list lives in `.pre-commit-config.yaml`.
+The hooks then run on every commit, and CI runs them again with the tests.
 
 The `Audit production dependencies` check fails when a production dependency
 carries a high or critical advisory, even if your pull request didn't touch
@@ -234,8 +232,7 @@ Run the test suite   an article and an abstract noun, no outcome
 1. **Open an issue first** to discuss the approach
 2. Fork the repository and create a feature branch
 3. Make your changes following the code standards
-4. Run the [checks](#checks)
-5. Submit a pull request with a clear description
+4. Submit a pull request with a clear description
 
 ### For small fixes (typos, formatting)
 
@@ -294,6 +291,7 @@ maintainer merges the PR once it's approved.
   https://github.com/alunduil/woodland-generators/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22
 [help-wanted]:
   https://github.com/alunduil/woodland-generators/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22
+[mise]: https://mise.jdx.dev/getting-started.html
 [release-withdraw]: docs/how-to/withdraw-a-broken-release.md
 [releases]: docs/explanation/releases.md
 [waive-advisory]: docs/how-to/waive-a-dependency-advisory.md

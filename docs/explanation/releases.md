@@ -18,6 +18,9 @@ commit subjects since the last release and keeps a pull request open with the
 bump they imply. It accumulates until someone merges it. No other action cuts a
 release.
 
+Each run rebuilds the pull request on current `main`, even when the release
+notes stay the same. Its checks therefore cover the code a release would ship.
+
 Before 1.0 the arithmetic is compressed: a breaking change bumps the minor
 version, and so does a `feat`.
 

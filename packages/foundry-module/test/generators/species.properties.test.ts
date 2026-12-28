@@ -3,9 +3,9 @@
 // SPDX-License-Identifier: MIT
 
 import { generateSpecies, EXTENDED_WOODLAND_SPECIES } from "../../src/generators/species";
-import { uniqueArray, uniquePairs } from "../arbitraries";
-import { enoughPairsDiffer, getCollisionThreshold } from "../seed-collisions";
-import fc from "fast-check";
+import { uniqueArray } from "../arbitraries";
+import { seedSets, spreadsSeeds } from "../seed-collisions";
+import * as fc from "fast-check";
 import { root } from "../../src/logging";
 
 describe("generateSpecies", () => {
@@ -14,9 +14,9 @@ describe("generateSpecies", () => {
   });
 
   describe("user input behavior", () => {
-    it("should return user species when provided and valid (including 'other')", () => {
-      fc.assert(
-        fc.property(
+    it("should return user species when provided and valid (including 'other')", async () => {
+      await fc.assert(
+        fc.asyncProperty(
           fc.string(),
           uniqueArray(
             fc.string({ minLength: 1 }).filter((s) => s !== "other"),
@@ -32,9 +32,9 @@ describe("generateSpecies", () => {
       );
     });
 
-    it("should return user species when valid and no 'other' in choices", () => {
-      fc.assert(
-        fc.property(
+    it("should return user species when valid and no 'other' in choices", async () => {
+      await fc.assert(
+        fc.asyncProperty(
           fc.string(),
           uniqueArray(
             fc.string({ minLength: 1 }).filter((s) => s !== "other"),
@@ -49,9 +49,9 @@ describe("generateSpecies", () => {
       );
     });
 
-    it("should accept any user species when 'other' is present (carte blanche)", () => {
-      fc.assert(
-        fc.property(
+    it("should accept any user species when 'other' is present (carte blanche)", async () => {
+      await fc.assert(
+        fc.asyncProperty(
           fc.string(),
           uniqueArray(
             fc.string({ minLength: 1 }).filter((s) => s !== "other"),
@@ -74,9 +74,9 @@ describe("generateSpecies", () => {
   });
 
   describe("'other' expansion behavior", () => {
-    it("should expand 'other' when user explicitly selects it", () => {
-      fc.assert(
-        fc.property(
+    it("should expand 'other' when user explicitly selects it", async () => {
+      await fc.assert(
+        fc.asyncProperty(
           fc.string(),
           uniqueArray(
             fc.string({ minLength: 1 }).filter((s) => s !== "other"),
@@ -92,9 +92,9 @@ describe("generateSpecies", () => {
       );
     });
 
-    it("should expand to extended species when 'other' is randomly selected", () => {
-      fc.assert(
-        fc.property(fc.string(), (seed) => {
+    it("should expand to extended species when 'other' is randomly selected", async () => {
+      await fc.assert(
+        fc.asyncProperty(fc.string(), (seed) => {
           const choices = ["other"];
           const species = generateSpecies({ seed, choices });
           return (EXTENDED_WOODLAND_SPECIES as readonly string[]).includes(species);
@@ -102,9 +102,9 @@ describe("generateSpecies", () => {
       );
     });
 
-    it("should be deterministic when expanding 'other'", () => {
-      fc.assert(
-        fc.property(fc.string(), (seed) => {
+    it("should be deterministic when expanding 'other'", async () => {
+      await fc.assert(
+        fc.asyncProperty(fc.string(), (seed) => {
           const choices = ["other"];
           const species1 = generateSpecies({ seed, choices });
           const species2 = generateSpecies({ seed, choices });
@@ -113,25 +113,21 @@ describe("generateSpecies", () => {
       );
     });
 
-    it("should return different species for different seeds with 'other' singleton", () => {
-      fc.assert(
-        fc.property(uniquePairs(fc.string(), { minLength: 10, maxLength: 20 }), (seedPairs) => {
-          const choices = ["other"];
-          const targetSuccessRate = getCollisionThreshold(EXTENDED_WOODLAND_SPECIES.length);
-          const targetCount = Math.ceil(seedPairs.length * targetSuccessRate);
-
-          return enoughPairsDiffer(seedPairs, targetCount, (seed) =>
-            generateSpecies({ seed, choices }),
-          );
-        }),
+    it("should return different species for different seeds with 'other' singleton", async () => {
+      await fc.assert(
+        fc.asyncProperty(seedSets(), (seeds) =>
+          spreadsSeeds(seeds, EXTENDED_WOODLAND_SPECIES.length, (seed) =>
+            generateSpecies({ seed, choices: ["other"] }),
+          ),
+        ),
       );
     });
   });
 
   describe("output validation", () => {
-    it("should always return a species from the valid universe (choices + extended species)", () => {
-      fc.assert(
-        fc.property(
+    it("should always return a species from the valid universe (choices + extended species)", async () => {
+      await fc.assert(
+        fc.asyncProperty(
           fc.string(),
           uniqueArray(fc.string({ minLength: 1 }), { minLength: 1, maxLength: 20 }),
           (seed, choices) => {

@@ -15,7 +15,7 @@ on:
   workflow_call:
     inputs:
       dry-run:
-        description: Check links without opening or updating the report issue
+        description: Run only the link check
         type: boolean
         default: false
 
@@ -54,7 +54,7 @@ jobs:
       # Foundry manifests carry url, readme, license and bugs URLs that no
       # other gate resolves; the pre-commit hook runs --offline and skips them.
       - name: Install lychee from mise
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
           install_args: github:lycheeverse/lychee
 
@@ -95,21 +95,65 @@ jobs:
           name: lychee-report
           path: lychee
 
-      # Reuse the open report if one exists so repeated breakage updates a
-      # single issue instead of filing a new one every week.
-      - name: Find existing report issue
-        id: report
+      - name: Create or update the report issue
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          number=$(gh issue list --repo "${{ github.repository }}" --state open \
-            --search 'Link Checker Report in:title' --json number --jq '.[0].number // empty')
-          echo "number=${number}" >> "${GITHUB_OUTPUT}"
-
-      - name: Open or update issue on broken links
-        uses: peter-evans/create-issue-from-file@fca9117c27cdc29c6c4db3b86c48e4115a786710 # v6.0.0
+          TITLE: Link Checker Report
+          CONTENT_FILEPATH: lychee/out.md
+          LABELS: documentation, automated
         with:
-          title: Link Checker Report
-          content-filepath: ./lychee/out.md
-          issue-number: ${{ steps.report.outputs.number }}
-          labels: documentation, automated
+          script: |
+            const fs = require('fs');
+
+            // GitHub rejects longer issue bodies.
+            const MAX_BODY_LENGTH = 65_536;
+
+            const title = process.env.TITLE;
+            const labels = process.env.LABELS.split(',').map((label) => label.trim());
+            const body = fs
+              .readFileSync(process.env.CONTENT_FILEPATH, 'utf8')
+              .slice(0, MAX_BODY_LENGTH);
+
+            const openIssues = await github.paginate(
+              github.rest.issues.listForRepo,
+              { ...context.repo, state: 'open', per_page: 100 },
+            );
+            // The API also lists pull requests. A looser title match could
+            // overwrite an unrelated issue.
+            const report = openIssues.find(
+              (issue) => !issue.pull_request && issue.title === title,
+            );
+
+            if (report) {
+              await github.rest.issues.update({
+                ...context.repo,
+                issue_number: report.number,
+                body,
+              });
+              core.info(`Updated issue #${report.number}`);
+            } else {
+              const { data: created } = await github.rest.issues.create({
+                ...context.repo,
+                title,
+                body,
+                labels,
+              });
+              core.info(`Created issue #${created.number}`);
+            }
+
+  # Devcontainer features float on major tags, so the build can break without a
+  # commit here.
+  devcontainer-rebuild:
+    name: Rebuild the devcontainer
+    if: ${{ !inputs.dry-run }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Smoke-test the devcontainer
+        uses: ./.github/actions/smoke-test-devcontainer

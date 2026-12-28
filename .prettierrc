@@ -15,6 +15,12 @@
         "printWidth": 80,
         "proseWrap": "always"
       }
+    },
+    {
+      "files": "packages/foundry-module/module.json",
+      "options": {
+        "parser": "json-stringify"
+      }
     }
   ]
 }
