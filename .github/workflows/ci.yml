@@ -270,9 +270,9 @@ jobs:
       - name: Build TypeScript
         run: pnpm run build
 
-      # A dry run, because a pull request can run an unreviewed version of the
-      # analyzer, and Codecov rejects this repository's uploads without a
-      # token. `bundle-analysis` uploads from main.
+      # Runs without a token, because a pull request can run an unreviewed
+      # analyzer. Codecov rejects this repository's uploads without one, so
+      # this is a dry run. `bundle-analysis` uploads on pushes to main.
       - name: Analyze the bundle
         run: pnpm --filter @woodland-generators/foundry-module run analyze:bundle
 
@@ -300,8 +300,7 @@ jobs:
             packages/*/dist/
           retention-days: 7
 
-  # Separate from `build`, which runs the analyzer on pull requests, so that job
-  # never references the token.
+  # Keeps the token out of `build`, which runs the analyzer on pull requests.
   bundle-analysis:
     runs-on: ubuntu-26.04
     needs: build
@@ -324,9 +323,9 @@ jobs:
         run: pnpm run build
 
       # `analyze:bundle` dry-runs by default so contributors can weigh a
-      # bundle without a Codecov account. Identity is the bundle name it
-      # sets: bundle analysis has no equivalent of the `flags:` the coverage
-      # uploads carry.
+      # bundle without a Codecov account. Codecov identifies the upload by the
+      # bundle name the script sets. Unlike the coverage uploads, bundle
+      # analysis takes no `flags:`.
       - name: Upload bundle analysis
         run: >-
           pnpm --filter @woodland-generators/foundry-module run analyze:bundle
