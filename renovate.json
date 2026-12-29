@@ -4,6 +4,7 @@
     "github>alunduil/renovate-config:application",
     "github>alunduil/renovate-config:automerge-minor",
     "github>alunduil/renovate-config:automerge-workflow-majors",
+    "github>alunduil/renovate-config:automerge-devcontainer",
     "group:stylelint"
   ],
   "addLabels": ["automated"],
@@ -47,11 +48,6 @@
     {
       "description": "CI passes CODECOV_TOKEN to this plugin in pull request builds, so an update can read the token before review",
       "matchDepNames": ["@codecov/bundle-analyzer"],
-      "automerge": false
-    },
-    {
-      "description": "No required check builds the dev container, so a broken image or feature can merge with every check green",
-      "matchManagers": ["devcontainer"],
       "automerge": false
     },
     {
