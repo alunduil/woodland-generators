@@ -8,7 +8,7 @@ lockfile_platforms = ["linux-x64"]
 [tools]
 # github: for the musl build. aqua ships only the gnu build, which needs glibc
 # 2.38+, and the Debian 12 devcontainer has 2.36.
-"github:lycheeverse/lychee" = { version = "0.24.2", version_prefix = "lychee-v", matching = "musl" }
+"github:lycheeverse/lychee" = { version = "0.25.0", version_prefix = "lychee-v", matching = "musl" }
 node = "26.15.1"
 pnpm = "12.31.0"
 prek = "0.6.2"
